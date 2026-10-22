@@ -1,0 +1,460 @@
+{
+  "global_id": 5,
+  "camera_id": 1,
+  "source_start_frame": 835,
+  "source_end_frame": 919,
+  "window_indexing": "zero_based_inclusive_relative_to_sequence",
+  "inference": {
+    "source": "g5_c1_f835",
+    "frame_count": 85,
+    "fps": 30.0,
+    "tcn": [
+      {
+        "window_start": 0,
+        "window_end": 15,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999997615814209,
+          2.7804364322037145e-07
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.9632352941176471,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 8,
+        "window_end": 23,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999862909317017,
+          1.3744048374064732e-05
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.9338235294117647,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 16,
+        "window_end": 31,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.999982476234436,
+          1.7554346413817257e-05
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8492647058823529,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 24,
+        "window_end": 39,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999523162841797,
+          4.7622208512621e-05
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.7757352941176471,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 32,
+        "window_end": 47,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.999901533126831,
+          9.851581853581592e-05
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.7757352941176471,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 40,
+        "window_end": 55,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999954700469971,
+          4.480253210203955e-06
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8786764705882353,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 48,
+        "window_end": 63,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999986886978149,
+          1.3678647974302294e-06
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.9485294117647058,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 56,
+        "window_end": 71,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.999998927116394,
+          1.0916601240751334e-06
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8676470588235294,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 64,
+        "window_end": 79,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999986886978149,
+          1.314524638473813e-06
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8235294117647058,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      }
+    ],
+    "stds": [
+      {
+        "window_start": 0,
+        "window_end": 63,
+        "pre_crf_label": "Normal",
+        "pre_crf_probabilities": [
+          0.9873952865600586,
+          0.012579021044075489,
+          2.570900323917158e-05
+        ],
+        "post_crf_label": "Normal",
+        "post_crf_path": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8841911764705882,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        }
+      },
+      {
+        "window_start": 16,
+        "window_end": 79,
+        "pre_crf_label": "Normal",
+        "pre_crf_probabilities": [
+          0.9929875731468201,
+          0.007001637015491724,
+          1.0750693945738021e-05
+        ],
+        "post_crf_label": "Normal",
+        "post_crf_path": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8492647058823529,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        }
+      }
+    ],
+    "dbn": [
+      {
+        "window_start": 0,
+        "window_end": 63,
+        "label": "Normal",
+        "probabilities": [
+          0.999999654911751,
+          3.4326104554640777e-07,
+          1.827203578783271e-09
+        ],
+        "t4": -13.502229674297709,
+        "sp": -4.363040022417917,
+        "sd": -10.55598448006479,
+        "stds_probabilities": [
+          0.9873952865600586,
+          0.012579021044075489,
+          2.570900323917158e-05
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8841911764705882,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        }
+      },
+      {
+        "window_start": 16,
+        "window_end": 79,
+        "label": "Normal",
+        "probabilities": [
+          0.9999999216965721,
+          7.820222374383624e-08,
+          1.0120412199932426e-10
+        ],
+        "t4": -13.542022635583766,
+        "sp": -4.954574168442068,
+        "sd": -11.433503122912523,
+        "stds_probabilities": [
+          0.9929875731468201,
+          0.007001637015491724,
+          1.0750693945738021e-05
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8492647058823529,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        }
+      }
+    ],
+    "module_version": "0.2.1-candidate.002",
+    "device": "cuda:0",
+    "environment": {
+      "torch": "2.8.0",
+      "cuda_available": true,
+      "device": "cuda:0",
+      "cuda_version": "12.6",
+      "gpu_name": "Orin",
+      "gpu_index": 0
+    },
+    "detected_ratio": 1.0,
+    "schema_version": "2.0",
+    "created_at": "2026-10-21T05:41:09.095750+00:00",
+    "status": "ok",
+    "model_status": {
+      "tcn": "ok",
+      "stds": "ok",
+      "dbn": "ok"
+    },
+    "pose_quality": {
+      "source": "video_detection",
+      "detected_ratio": 1.0,
+      "valid_joint_ratio": 0.8761245674740484,
+      "thresholds": {
+        "min_detected_ratio": 0.5,
+        "min_valid_joint_ratio": 0.5,
+        "confidence_threshold": 0.25
+      },
+      "thresholds_provisional": true,
+      "dbn_low_quality_policy": "reset state and emit insufficient_pose with no classification probabilities"
+    },
+    "diagnostics": []
+  }
+}

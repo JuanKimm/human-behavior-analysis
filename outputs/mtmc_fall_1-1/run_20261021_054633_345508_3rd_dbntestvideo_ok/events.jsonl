@@ -1,0 +1,2 @@
+{"type": "identity_deferred", "time_s": 0.0, "camera": 1, "local_id": 1, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "new_identity", "time_s": 0.125, "gid": 1, "cameras": [1], "supported": true}

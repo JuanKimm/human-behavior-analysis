@@ -1,0 +1,148 @@
+{
+  "global_id": 2,
+  "camera_id": 2,
+  "source_start_frame": 163,
+  "source_end_frame": 217,
+  "window_indexing": "zero_based_inclusive_relative_to_sequence",
+  "inference": {
+    "source": "g2_c2_f163",
+    "frame_count": 55,
+    "fps": 30.0,
+    "tcn": [
+      {
+        "window_start": 0,
+        "window_end": 15,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.999980092048645,
+          1.9912433344870806e-05
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.9117647058823529,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 8,
+        "window_end": 23,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999943971633911,
+          5.639118171529844e-06
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.9558823529411765,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 16,
+        "window_end": 31,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999992847442627,
+          6.913281822562567e-07
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.9852941176470589,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 24,
+        "window_end": 39,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999997615814209,
+          2.0624649721412425e-07
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.9742647058823529,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      },
+      {
+        "window_start": 32,
+        "window_end": 47,
+        "label": "Non-Danger",
+        "probabilities": [
+          0.9999996423721313,
+          3.3560601764293096e-07
+        ],
+        "detected_ratio": 1.0,
+        "status": "ok",
+        "pose_quality": {
+          "detected_ratio": 1.0,
+          "valid_joint_ratio": 0.8088235294117647,
+          "longest_consecutive_missed_frames": 0,
+          "confidence_threshold": 0.25,
+          "insufficient_pose": false,
+          "thresholds_provisional": true
+        },
+        "diagnostics": []
+      }
+    ],
+    "stds": [],
+    "dbn": [],
+    "module_version": "0.2.1-candidate.002",
+    "device": "cuda:0",
+    "environment": {
+      "torch": "2.8.0",
+      "cuda_available": true,
+      "device": "cuda:0",
+      "cuda_version": "12.6",
+      "gpu_name": "Orin",
+      "gpu_index": 0
+    },
+    "detected_ratio": 1.0,
+    "schema_version": "2.0",
+    "created_at": "2026-10-21T05:41:00.525448+00:00",
+    "status": "partial",
+    "model_status": {
+      "tcn": "ok",
+      "stds": "insufficient_length",
+      "dbn": "insufficient_length"
+    },
+    "pose_quality": {
+      "source": "video_detection",
+      "detected_ratio": 1.0,
+      "valid_joint_ratio": 0.8363636363636363,
+      "thresholds": {
+        "min_detected_ratio": 0.5,
+        "min_valid_joint_ratio": 0.5,
+        "confidence_threshold": 0.25
+      },
+      "thresholds_provisional": true,
+      "dbn_low_quality_policy": "reset state and emit insufficient_pose with no classification probabilities"
+    },
+    "diagnostics": []
+  }
+}

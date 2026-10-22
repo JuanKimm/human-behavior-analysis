@@ -1,0 +1,99 @@
+{
+  "schema_version": "mtmc-fall/1",
+  "status": "ok",
+  "settings": {
+    "root": "/home/sujin/human-behavior-analysis",
+    "videos": "(PosixPath('/home/sujin/human-behavior-analysis/videos/color7-415.mp4'), PosixPath('/home/sujin/human-behavior-analysis/videos/color7-435.mp4'))",
+    "yolo_weights": "/home/sujin/human-behavior-analysis/assets/yolo/yolo26x-pose.pt",
+    "reid_weights": "/home/sujin/human-behavior-analysis/weights/osnet_x1_0_msmt17.pth",
+    "output_root": "/home/sujin/human-behavior-analysis/outputs/mtmc_fall_1-1",
+    "device": "cuda:0",
+    "imgsz": "640",
+    "write_video": "True",
+    "display_width": "1280"
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "opencv-python": "4.11.0.86",
+    "ultralytics": "8.4.70",
+    "torch": "2.8.0",
+    "torchvision": "0.23.0",
+    "scikit-learn": "1.6.1",
+    "lap": "0.5.12",
+    "torchreid": {
+      "version": "1.4.0",
+      "commit": "f8cd150fdf77e8d9e1ed143b7f308c2c609ded50"
+    }
+  },
+  "preprocessing": {
+    "status": "ok",
+    "expected": {
+      "numpy": "1.26.4",
+      "opencv": "4.11.0",
+      "ultralytics": "8.4.70"
+    },
+    "current": {
+      "numpy": "1.26.4",
+      "opencv": "4.11.0",
+      "ultralytics": "8.4.70"
+    },
+    "mismatches": [],
+    "profile_id": "jetson_trial_unvlidated",
+    "scope": "raw_video",
+    "override_used": false
+  },
+  "frames": 920,
+  "sequences": 200,
+  "source_sha256": "ddb0b1e74bc1da97c189c766ce8cfebc53244b0bdfde7c99e6a25f44881dc5ec",
+  "weights_sha256": {
+    "/home/sujin/human-behavior-analysis/assets/yolo/yolo26x-pose.pt": "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d",
+    "/home/sujin/human-behavior-analysis/weights/osnet_x1_0_msmt17.pth": "48df972f72887b95cf3b43b3a07c3a7d2398381aea0f9cae64a7ef11d512b727",
+    "/home/sujin/human-behavior-analysis/assets/videopose3d/pretrained_h36m_detectron_coco.bin": "d3219e005b50591f694da5cbaf6849f060d6b2cf895864a779f8a992ac63a232",
+    "/home/sujin/human-behavior-analysis/checkpoints/tcn/best.pt": "6eb1a9216f2dd67a3c8d445a3801f3f7877613ff14f15b21cd5c672ea51fcad2",
+    "/home/sujin/human-behavior-analysis/checkpoints/stds/best.pt": "beb548f5ba52978febf3aac8f58b89ebec1ab8cb2505ad195fe7745e0d9abc5c",
+    "/home/sujin/human-behavior-analysis/checkpoints/dbn/final_dbn.npz": "7d80e3aebed9df353539d61a9eae8a749e7ce36d5c886f51271ed246fc4a78a7"
+  },
+  "videos": {
+    "1": {
+      "fps": 30.0,
+      "frame_count": 920,
+      "width": 1280,
+      "height": 720
+    },
+    "2": {
+      "fps": 30.0,
+      "frame_count": 920,
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "global_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "valid_risk_rows": 2018,
+  "tracking_timings": {
+    "yolo_batch": {
+      "seconds": 169.55538703002094,
+      "calls": 920,
+      "mean_ms": 184.29933372828364
+    },
+    "crop_and_color": {
+      "seconds": 18.189009151996288,
+      "calls": 920,
+      "mean_ms": 19.770662121735096
+    },
+    "osnet_batch": {
+      "seconds": 58.42007117802859,
+      "calls": 920,
+      "mean_ms": 63.500077367422385
+    }
+  },
+  "elapsed_seconds": 400.8019083730014
+}

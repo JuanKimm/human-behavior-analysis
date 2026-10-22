@@ -1,0 +1,121 @@
+{"type": "identity_deferred", "time_s": 0.0, "camera": 1, "local_id": 2, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 0.0, "camera": 2, "local_id": 5, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 0.0, "camera": 1, "local_id": 1, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 0.0, "camera": 1, "local_id": 3, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 0.0, "camera": 2, "local_id": 4, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 0.0, "camera": 2, "local_id": 6, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "new_identity", "time_s": 0.1, "gid": 1, "cameras": [1, 2], "supported": true}
+{"type": "new_identity", "time_s": 0.1, "gid": 2, "cameras": [1], "supported": true}
+{"type": "new_identity", "time_s": 0.1, "gid": 3, "cameras": [1], "supported": true}
+{"type": "new_identity", "time_s": 0.1, "gid": 4, "cameras": [2], "supported": true}
+{"type": "new_identity", "time_s": 0.1, "gid": 5, "cameras": [2], "supported": true}
+{"type": "identity_deferred", "time_s": 1.7666666666666666, "camera": 2, "local_id": 7, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 1.8, "camera": 2, "local_id": 8, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 1.8333333333333333, "camera": 2, "local_id": 8, "gid": 3, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 1.8333333333333333, "gid": 3, "camera": 2, "local_id": 8, "source_frame": 55, "owner_camera": 1, "owner_local_id": 3, "samples": 10, "distance_m": 0.8671741145747192}
+{"type": "identity_deferred", "time_s": 1.8666666666666667, "camera": 1, "local_id": 9, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 1.9, "camera": 1, "local_id": 9, "segment_epoch": 0, "reason": "unsafe_new_observation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 1.9666666666666666, "camera": 1, "local_id": 10, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 2.0, "camera": 1, "local_id": 10, "gid": 5, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 2.066666666666667, "camera": 1, "local_id": 9, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "new_identity", "time_s": 2.1, "gid": 6, "cameras": [1], "supported": true}
+{"type": "identity_deferred", "time_s": 2.2, "camera": 1, "local_id": 11, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 2.2333333333333334, "camera": 2, "local_id": 12, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 2.2666666666666666, "camera": 1, "local_id": 14, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 2.2666666666666666, "camera": 2, "local_id": 12, "gid": 2, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 2.3, "camera": 1, "local_id": 15, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 2.3, "camera": 1, "local_id": 14, "gid": 5, "before_birth_confirmation": true}
+{"type": "identity_recovered", "time_s": 2.3333333333333335, "camera": 1, "local_id": 15, "gid": 6, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 2.3666666666666667, "gid": 2, "camera": 2, "local_id": 12, "source_frame": 71, "owner_camera": 1, "owner_local_id": 1, "samples": 10, "distance_m": 0.1518268266082376}
+{"type": "identity_deferred", "time_s": 2.7, "camera": 2, "local_id": 6, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 5}
+{"type": "identity_recovered", "time_s": 3.066666666666667, "camera": 1, "local_id": 10, "gid": 3, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 3.3333333333333335, "camera": 1, "local_id": 16, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 3.3666666666666667, "camera": 2, "local_id": 8, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 3}
+{"type": "identity_recovered", "time_s": 3.3666666666666667, "camera": 1, "local_id": 16, "gid": 3, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 3.8, "camera": 2, "local_id": 12, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 2}
+{"type": "identity_deferred", "time_s": 4.133333333333334, "camera": 1, "local_id": 17, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 4.166666666666667, "camera": 1, "local_id": 17, "gid": 4, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 4.2, "gid": 4, "camera": 1, "local_id": 17, "source_frame": 126, "owner_camera": 2, "owner_local_id": 4, "samples": 8, "distance_m": 0.07640051775391386}
+{"type": "identity_deferred", "time_s": 4.266666666666667, "camera": 1, "local_id": 18, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 4.333333333333333, "camera": 1, "local_id": 19, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 4.433333333333334, "camera": 1, "local_id": 20, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 4.433333333333334, "camera": 1, "local_id": 21, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 4.466666666666667, "camera": 1, "local_id": 21, "gid": 1, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 4.533333333333333, "camera": 1, "local_id": 22, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 4.566666666666666, "camera": 1, "local_id": 22, "gid": 1, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 4.566666666666666, "gid": 1, "camera": 1, "local_id": 22, "source_frame": 137, "owner_camera": 2, "owner_local_id": 5, "samples": 9, "distance_m": 0.07585212433338422}
+{"type": "identity_deferred", "time_s": 5.266666666666667, "camera": 1, "local_id": 23, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 5.3, "camera": 1, "local_id": 23, "gid": 2, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 5.666666666666667, "camera": 2, "local_id": 24, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 5.7, "camera": 2, "local_id": 24, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 5.733333333333333, "camera": 2, "local_id": 24, "segment_epoch": 0, "reason": "unsafe_new_observation", "previous_gid": null}
+{"type": "reassignment", "time_s": 5.866666666666666, "camera": 2, "local_id": 4, "from_gid": 4, "to_gid": 3}
+{"type": "new_identity", "time_s": 5.866666666666666, "gid": 7, "cameras": [2], "supported": true}
+{"type": "identity_deferred", "time_s": 6.033333333333333, "camera": 1, "local_id": 25, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 6.066666666666666, "camera": 1, "local_id": 25, "gid": 2, "before_birth_confirmation": true}
+{"type": "reassignment", "time_s": 6.633333333333334, "camera": 1, "local_id": 17, "from_gid": 4, "to_gid": 7}
+{"type": "identity_archived", "time_s": 6.633333333333334, "gid": 4, "last_match_s": 6.6}
+{"type": "cross_view_anchor_reset", "time_s": 6.8, "gid": 7, "camera": 2, "local_id": 24, "source_frame": 204, "owner_camera": 1, "owner_local_id": 17, "samples": 9, "distance_m": 0.18441076717800953}
+{"type": "identity_deferred", "time_s": 7.133333333333334, "camera": 2, "local_id": 26, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 7.166666666666667, "camera": 2, "local_id": 26, "segment_epoch": 0, "reason": "unsafe_new_observation", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 7.2, "camera": 1, "local_id": 21, "gid": 1, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 7.3, "camera": 1, "local_id": 14, "segment_epoch": 0, "reason": "existing_identity_match_rejected", "previous_gid": 5}
+{"type": "identity_recovered", "time_s": 7.333333333333333, "camera": 2, "local_id": 26, "gid": 5, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 7.333333333333333, "gid": 5, "camera": 2, "local_id": 26, "source_frame": 220, "owner_camera": 1, "owner_local_id": 14, "samples": 10, "distance_m": 0.088749705159208}
+{"type": "identity_recovered", "time_s": 7.333333333333333, "camera": 1, "local_id": 22, "gid": 1, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 7.333333333333333, "gid": 1, "camera": 1, "local_id": 22, "source_frame": 220, "owner_camera": 2, "owner_local_id": 5, "samples": 7, "distance_m": 0.10059861210968965}
+{"type": "identity_deferred", "time_s": 7.633333333333334, "camera": 1, "local_id": 22, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 1}
+{"type": "identity_deferred", "time_s": 7.966666666666667, "camera": 1, "local_id": 27, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 8.0, "camera": 1, "local_id": 15, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 6}
+{"type": "identity_deferred", "time_s": 8.0, "camera": 1, "local_id": 21, "segment_epoch": 0, "reason": "unsafe_new_observation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 8.2, "camera": 2, "local_id": 28, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 8.233333333333333, "camera": 2, "local_id": 28, "gid": 2, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 8.266666666666667, "camera": 2, "local_id": 29, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 8.3, "camera": 2, "local_id": 29, "segment_epoch": 0, "reason": "unsafe_new_observation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 8.333333333333334, "camera": 2, "local_id": 30, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 8.366666666666667, "camera": 2, "local_id": 29, "gid": 3, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 8.4, "camera": 2, "local_id": 31, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 8.5, "camera": 2, "local_id": 33, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 8.533333333333333, "camera": 2, "local_id": 33, "gid": 2, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 8.533333333333333, "gid": 2, "camera": 2, "local_id": 33, "source_frame": 256, "owner_camera": 1, "owner_local_id": 25, "samples": 10, "distance_m": 0.11425316044608794}
+{"type": "identity_recovered", "time_s": 8.566666666666666, "camera": 2, "local_id": 29, "gid": 3, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 9.166666666666666, "camera": 2, "local_id": 24, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 7}
+{"type": "identity_deferred", "time_s": 9.3, "camera": 1, "local_id": 34, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 9.4, "camera": 1, "local_id": 35, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 9.4, "camera": 2, "local_id": 4, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 3}
+{"type": "identity_recovered", "time_s": 9.433333333333334, "camera": 1, "local_id": 35, "gid": 3, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 9.8, "camera": 2, "local_id": 36, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 9.833333333333334, "camera": 2, "local_id": 36, "gid": 6, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 9.966666666666667, "camera": 2, "local_id": 36, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 6}
+{"type": "identity_deferred", "time_s": 10.033333333333333, "camera": 2, "local_id": 37, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 10.066666666666666, "camera": 2, "local_id": 37, "gid": 6, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 10.066666666666666, "gid": 6, "camera": 2, "local_id": 37, "source_frame": 302, "owner_camera": 1, "owner_local_id": 15, "samples": 9, "distance_m": 0.1434638306832518}
+{"type": "identity_deferred", "time_s": 10.2, "camera": 2, "local_id": 5, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 1}
+{"type": "identity_deferred", "time_s": 10.266666666666667, "camera": 1, "local_id": 22, "segment_epoch": 0, "reason": "occlusion_insufficient_continuity", "previous_gid": 1}
+{"type": "identity_deferred", "time_s": 11.366666666666667, "camera": 2, "local_id": 38, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 11.4, "camera": 2, "local_id": 38, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 11.433333333333334, "camera": 2, "local_id": 39, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 11.466666666666667, "camera": 2, "local_id": 39, "gid": 3, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 11.466666666666667, "gid": 3, "camera": 2, "local_id": 39, "source_frame": 344, "owner_camera": 1, "owner_local_id": 35, "samples": 10, "distance_m": 0.09651034218186866}
+{"type": "identity_deferred", "time_s": 11.7, "camera": 2, "local_id": 38, "segment_epoch": 0, "reason": "unsafe_new_observation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 11.9, "camera": 2, "local_id": 40, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 11.933333333333334, "camera": 2, "local_id": 40, "gid": 7, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 11.933333333333334, "gid": 7, "camera": 2, "local_id": 40, "source_frame": 358, "owner_camera": 1, "owner_local_id": 17, "samples": 10, "distance_m": 0.20346426272632945}
+{"type": "reassignment", "time_s": 12.066666666666666, "camera": 1, "local_id": 15, "from_gid": 6, "to_gid": 2}
+{"type": "identity_deferred", "time_s": 12.166666666666666, "camera": 1, "local_id": 41, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 12.2, "camera": 1, "local_id": 41, "gid": 6, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 12.266666666666667, "gid": 2, "camera": 1, "local_id": 15, "source_frame": 368, "owner_camera": 2, "owner_local_id": 33, "samples": 10, "distance_m": 0.061949932596877005}
+{"type": "identity_deferred", "time_s": 12.933333333333334, "camera": 2, "local_id": 38, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 12.966666666666667, "camera": 2, "local_id": 38, "segment_epoch": 0, "reason": "unsafe_new_observation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 13.066666666666666, "camera": 1, "local_id": 42, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 13.133333333333333, "camera": 1, "local_id": 43, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 13.166666666666666, "camera": 1, "local_id": 43, "gid": 1, "before_birth_confirmation": true}
+{"type": "cross_view_anchor_reset", "time_s": 13.166666666666666, "gid": 1, "camera": 1, "local_id": 43, "source_frame": 395, "owner_camera": 2, "owner_local_id": 5, "samples": 10, "distance_m": 0.17329932218265973}
+{"type": "identity_deferred", "time_s": 13.8, "camera": 1, "local_id": 44, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 13.833333333333334, "camera": 1, "local_id": 44, "gid": 5, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 13.833333333333334, "camera": 2, "local_id": 38, "segment_epoch": 0, "reason": "awaiting_confirmation", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 14.333333333333334, "camera": 2, "local_id": 45, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
+{"type": "identity_deferred", "time_s": 14.566666666666666, "camera": 2, "local_id": 26, "segment_epoch": 1, "reason": "occlusion_insufficient_continuity", "previous_gid": 5}
+{"type": "identity_deferred", "time_s": 15.033333333333333, "camera": 2, "local_id": 38, "segment_epoch": 0, "reason": "unsafe_new_observation", "previous_gid": null}
+{"type": "identity_recovered", "time_s": 15.066666666666666, "camera": 2, "local_id": 38, "gid": 2, "before_birth_confirmation": true}
+{"type": "identity_deferred", "time_s": 15.133333333333333, "camera": 1, "local_id": 46, "segment_epoch": 0, "reason": "local_unconfirmed", "previous_gid": null}
