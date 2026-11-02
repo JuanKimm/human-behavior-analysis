@@ -14,6 +14,14 @@ from .tracking import load_tracker, TrackingAdapter
 from .video import PairedVideoReader
 
 
+# Provisional continuity settings; tune using representative recorded videos.
+# 0.2 s = at most 6 missing frames at 30 FPS. No cross-camera interpolation.
+MAX_GAP_SECONDS = 0.2
+RISK_HOLD_SECONDS = 0.2
+MAX_INTERPOLATED_RATIO = 0.10
+MAX_PRESERVED_INVALID_WINDOWS = 1
+
+
 @dataclass(frozen=True)
 class OfflineConfig:
     root: Path
@@ -52,6 +60,11 @@ def run_offline(config: OfflineConfig):
                'versions': versions, 'preprocessing': preprocessing, 'frames': 0, 'sequences': 0,
                'source_sha256': legacy.sha256_file(root / 'mtmct_delayed_realtime_v4-2-2.py'),
                'weights_sha256': {str(p): legacy.sha256_file(p) for p in paths[2:]}}
+    summary['fall_continuity'] = dict(max_gap_seconds=MAX_GAP_SECONDS,
+        risk_hold_seconds=RISK_HOLD_SECONDS, max_interpolated_ratio=MAX_INTERPOLATED_RATIO,
+        max_preserved_invalid_windows=MAX_PRESERVED_INVALID_WINDOWS,
+        identity='global_id,camera_id', interpolation='offline_linear_zero_observation_confidence',
+        thresholds_provisional=True)
     reader = None; start = time.perf_counter()
     try:
         import torch
@@ -78,10 +91,16 @@ def run_offline(config: OfflineConfig):
                     filter_widths=vp.get('filter_widths'), causal=vp.get('causal', False), channels=vp.get('channels', 1024))
         if lifter.receptive_field != int(vp['receptive_field_frames']):
             raise ValueError('VideoPose3D receptive field mismatch')
-        analyzer = OfflineFallAnalyzer(lifter, FallRiskInferenceEngine(root, device=config.device))
+        analyzer = OfflineFallAnalyzer(lifter, FallRiskInferenceEngine(root, device=config.device),
+            max_interpolated_ratio=MAX_INTERPOLATED_RATIO,
+            max_preserved_invalid_windows=MAX_PRESERVED_INVALID_WINDOWS)
         precision = {'quantize': 32} if 'quantize' in DEFAULT_CFG_DICT else {'half': False}
         args = SimpleNamespace(imgsz=config.imgsz, device=config.device, yolo_precision=precision)
-        collector = SequenceCollector(reader.fps); all_poses = []
+        quality = cfg.get('pose_quality', {})
+        collector = SequenceCollector(reader.fps, max_gap_seconds=MAX_GAP_SECONDS,
+            confidence_threshold=float(quality.get('confidence_threshold', .25)),
+            min_endpoint_joint_ratio=float(quality.get('min_valid_joint_ratio', .5)))
+        all_poses = []
         with (run_dir / 'events.jsonl').open('w', encoding='utf-8') as events, (run_dir / 'tracked_poses.jsonl').open('w', encoding='utf-8') as tracking:
             adapter = TrackingAdapter(legacy, model, encoder, calibration, reader.fps, args,
                                       event_sink=lambda row: write_jsonl_row(events, row))
@@ -105,14 +124,16 @@ def run_offline(config: OfflineConfig):
             skeleton, result, timeline = analyzer.analyze(sequence)
             save_sequence(run_dir / 'sequences', sequence, skeleton, result)
             camera_rows.extend(timeline)
-        risks = select_camera_results(camera_rows)
+        risks = select_camera_results(camera_rows, fps=collector.fps,
+            hold_seconds=RISK_HOLD_SECONDS, frame_count=summary['frames'])
         with (run_dir / 'risks.jsonl').open('w', encoding='utf-8') as stream:
             for row in risks:
                 write_jsonl_row(stream, dict(schema_version=SCHEMA_VERSION, **row))
         if config.write_video:
-            render_video(config.videos, run_dir / 'combined_fall.mp4', all_poses, risks, legacy, config.display_width)
+            render_video(config.videos, run_dir / 'combined_fall.mp4', all_poses, risks, legacy, config.display_width, hold_seconds=RISK_HOLD_SECONDS)
         summary.update(status='ok', global_ids=sorted({p.global_id for p in all_poses}),
-                       valid_risk_rows=sum(r['status'] == 'ok' for r in risks), tracking_timings=adapter.timings.report())
+                       valid_risk_rows=sum(r['status'] == 'ok' for r in risks),
+                       held_risk_rows=sum(r['status'] == 'held' for r in risks), tracking_timings=adapter.timings.report())
         return run_dir
     except BaseException as exc:
         summary['failure'] = f'{type(exc).__name__}: {exc}'
@@ -122,3 +143,4 @@ def run_offline(config: OfflineConfig):
             reader.close()
         summary['elapsed_seconds'] = time.perf_counter() - start
         write_json(run_dir / 'summary.json', summary)
+

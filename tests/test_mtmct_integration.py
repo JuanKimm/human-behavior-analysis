@@ -57,7 +57,7 @@ class IntegrationContracts(unittest.TestCase):
         with self.assertRaises(ValueError): p.keypoints[0, 0] = 3
         with self.assertRaises(ValueError): replace(p, confidence=np.full(17, np.nan))
 
-    def test_sequences_split_on_gap_local_epoch_and_camera(self):
+    def test_sequences_bridge_short_gap_and_local_epoch_changes_per_camera(self):
         c = SequenceCollector(30)
         c.append_frame(0, [pose(0), pose(0, cam=2)])
         c.append_frame(1, [pose(1, cam=2)])
@@ -65,8 +65,43 @@ class IntegrationContracts(unittest.TestCase):
         c.append_frame(3, [pose(3, local=2)])
         c.append_frame(4, [pose(4, local=2, epoch=1)])
         seq = c.finish()
-        self.assertEqual([len(s.poses) for s in seq], [1, 1, 1, 1, 3])
+        self.assertEqual([len(s.poses) for s in seq], [5, 3])
+        self.assertTrue(seq[0].poses[1].interpolated)
+        self.assertFalse(seq[0].poses[1].confidence.any())
+        self.assertEqual(seq[0].poses[3].local_id, 2)
+        self.assertEqual(seq[0].poses[4].epoch, 1)
         self.assertEqual(len(c.finish()), len(seq))
+
+    def test_gap_limit_preserves_time_and_splits_long_gaps(self):
+        for gap, lengths in ((6, [8]), (7, [1, 1])):
+            c = SequenceCollector(30, max_gap_seconds=.2)
+            c.append_frame(0, [pose(0)])
+            for i in range(1, gap + 1):
+                c.append_frame(i, [])
+            c.append_frame(gap + 1, [pose(gap + 1, local=2)])
+            sequences = c.finish()
+            self.assertEqual([len(s.poses) for s in sequences], lengths)
+            for sequence in sequences:
+                for p in sequence.poses:
+                    self.assertAlmostEqual(p.timestamp, p.frame_index / 30)
+
+    def test_missing_endpoint_quality_prevents_interpolation(self):
+        c = SequenceCollector(30)
+        c.append_frame(0, [pose(0)])
+        c.append_frame(1, [])
+        c.append_frame(2, [pose(2, quality=.1)])
+        self.assertEqual([len(s.poses) for s in c.finish()], [1, 1])
+
+    def test_display_hold_expires_without_renewing_itself(self):
+        row = dict(frame_index=70, timestamp=70/30, global_id=1, camera_id=1,
+            sequence_id='g1_c1_f0', label='Danger', status='ok', observed=True,
+            probabilities=[0, 0, 1], decision_frame=63,
+            pose_quality=dict(valid_joint_ratio=1., mean_joint_confidence=.9))
+        rows = select_camera_results([row], fps=30, hold_seconds=.2, frame_count=80)
+        self.assertEqual([r['frame_index'] for r in rows], list(range(70, 77)))
+        self.assertTrue(all(r['status'] == 'held' for r in rows[1:]))
+        self.assertEqual(rows[-1]['held_from_frame'], 70)
+        self.assertEqual(rows[-1]['decision_frame'], 63)
 
     def test_duplicate_and_out_of_order_frames_fail_without_mutating(self):
         c = SequenceCollector(30)
@@ -182,3 +217,4 @@ class IntegrationContracts(unittest.TestCase):
 
 
 if __name__ == '__main__': unittest.main()
+

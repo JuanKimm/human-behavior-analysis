@@ -104,7 +104,8 @@ class FallRiskInferenceEngine:
         return pre_last, pre_label, post_label, post_path, t4, sp, sd
 
     def infer_skeleton_sequence(self, skeletons, source: str='skeleton', fps: float | None=None,
-                                detected=None, confidence=None, diagnostics=None) -> InferenceResult:
+                                detected=None, confidence=None, diagnostics=None, *, interpolated=None,
+                                max_interpolated_ratio=0.1, max_preserved_invalid_windows=0) -> InferenceResult:
         x = validate_skeleton_sequence(skeletons)
         if fps is not None and (not np.isfinite(float(fps)) or float(fps) <= 0):
             raise ValueError(f'fps must be positive and finite: {fps}')
@@ -115,10 +116,23 @@ class FallRiskInferenceEngine:
             confidence=np.asarray(confidence,dtype=np.float32)
             if confidence.shape != (len(x),17) or not np.isfinite(confidence).all() or np.any((confidence<0)|(confidence>1)):
                 raise ValueError(f'confidence must be finite [0,1] shape (N,17): {confidence.shape}')
+        if not np.isfinite(max_interpolated_ratio) or not 0 <= max_interpolated_ratio <= 1:
+            raise ValueError('max_interpolated_ratio must be in [0,1]')
+        if (not isinstance(max_preserved_invalid_windows, int)
+                or isinstance(max_preserved_invalid_windows, bool) or max_preserved_invalid_windows < 0):
+            raise ValueError('max_preserved_invalid_windows must be a nonnegative integer')
+        if interpolated is not None:
+            interpolated = np.asarray(interpolated, dtype=bool)
+            if interpolated.shape != (len(x),) or detected is None or confidence is None:
+                raise ValueError('Interpolation mask requires aligned detected/confidence arrays')
+            if np.any(detected[interpolated]) or np.any(confidence[interpolated] != 0):
+                raise ValueError('Interpolated frames cannot be marked as measured')
         with self._lock:
-            return self._infer_locked(x, source, fps, detected, confidence, diagnostics)
+            return self._infer_locked(x, source, fps, detected, confidence, diagnostics,
+                                      interpolated, max_interpolated_ratio, max_preserved_invalid_windows)
 
-    def _infer_locked(self, x, source, fps, detected, confidence, diagnostics):
+    def _infer_locked(self, x, source, fps, detected, confidence, diagnostics,
+                      interpolated=None, max_interpolated_ratio=0.1, max_preserved_invalid_windows=0):
         self.dbn.reset()
         qcfg=self.config.get('pose_quality',{})
         det_threshold=float(qcfg.get('min_detected_ratio',0.5)); joint_threshold=float(qcfg.get('min_valid_joint_ratio',0.5)); conf_threshold=float(qcfg.get('confidence_threshold',0.25))
@@ -129,8 +143,20 @@ class FallRiskInferenceEngine:
                 run=0 if present else run+1; longest=max(longest,run)
             vjr=None if confidence is None else (float((confidence[s:e]>=conf_threshold).mean()) if e>s else 0.0)
             insufficient=ratio<det_threshold or (vjr is not None and vjr<joint_threshold)
-            return {'detected_ratio':ratio,'valid_joint_ratio':vjr,'longest_consecutive_missed_frames':int(longest),
+            q = {'detected_ratio':ratio,'valid_joint_ratio':vjr,'longest_consecutive_missed_frames':int(longest),
                     'confidence_threshold':conf_threshold,'insufficient_pose':bool(insufficient),'thresholds_provisional':True}
+            if interpolated is not None:
+                filled = float(interpolated[s:e].mean()) if e > s else 0.
+                # Never issue a new decision at an unobserved endpoint. For
+                # short bridged windows, the recorded confidences still count
+                # missing frames as missing, even though model input is finite.
+                endpoint_valid = bool(detected[e - 1]) and bool(
+                    (confidence[e - 1] >= conf_threshold).mean() >= joint_threshold)
+                q.update(interpolated_ratio=filled, max_interpolated_ratio=max_interpolated_ratio,
+                         endpoint_observed=endpoint_valid,
+                         insufficient_pose=bool(insufficient or filled > max_interpolated_ratio
+                                                or not endpoint_valid))
+            return q
 
         tcn=[]
         for s in range(0,len(x)-self.tcn_window+1,self.tcn_stride):
@@ -138,15 +164,24 @@ class FallRiskInferenceEngine:
             st='insufficient_pose' if q and q['insufficient_pose'] else 'ok'
             tcn.append(TCNResult(s,e-1,label,p.tolist(),None if q is None else q['detected_ratio'],st,q))
 
-        stds=[]; dbn=[]
+        stds=[]; dbn=[]; invalid_windows=0
         for s in range(0,len(x)-self.stds_window+1,self.stds_stride):
             e=s+self.stds_window; q=quality(s,e)
             pre,pre_label,post_label,post_path,t4,sp,sd=self._stds_outputs(x[s:e])
             st='insufficient_pose' if q and q['insufficient_pose'] else 'ok'
             stds.append(STDSResult(s,e-1,pre_label,pre.tolist(),post_label,post_path,None if q is None else q['detected_ratio'],st,q))
             if q and q['insufficient_pose']:
-                self.dbn.reset(); dbn.append(DBNResult(s,e-1,'insufficient_pose',[],t4,sp,sd,pre.tolist(),q['detected_ratio'],'insufficient_pose',q))
+                invalid_windows += 1
+                # Bounded state freeze: no fabricated/repeated emission enters
+                # the DBN. Further invalid windows discard stale state.
+                preserve = invalid_windows <= max_preserved_invalid_windows
+                if not preserve:
+                    self.dbn.reset()
+                if interpolated is not None or max_preserved_invalid_windows:
+                    q['dbn_state_action'] = 'preserved_without_update' if preserve else 'reset'
+                dbn.append(DBNResult(s,e-1,'insufficient_pose',[],t4,sp,sd,pre.tolist(),q['detected_ratio'],'insufficient_pose',q))
             else:
+                invalid_windows = 0
                 dr=self.dbn.update(t4,sp,sd); dbn.append(DBNResult(s,e-1,dr['label'],dr['probabilities'],t4,sp,sd,pre.tolist(),None if q is None else q['detected_ratio'],'ok',q))
 
         n=len(x); detected_ratio=None if detected is None else (float(detected.mean()) if n else 0.0)
@@ -175,6 +210,13 @@ class FallRiskInferenceEngine:
         quality_all={'source':'video_detection' if detected is not None else 'unavailable_3d_input','detected_ratio':detected_ratio,'valid_joint_ratio':global_joint_ratio,
                      'thresholds':{'min_detected_ratio':det_threshold,'min_valid_joint_ratio':joint_threshold,'confidence_threshold':conf_threshold},
                      'thresholds_provisional':detected is not None,'dbn_low_quality_policy':'reset state and emit insufficient_pose with no classification probabilities'}
+        if interpolated is not None or max_preserved_invalid_windows:
+            quality_all.update(interpolated_ratio=None if interpolated is None or not len(x)
+                               else float(interpolated.mean()),
+                max_interpolated_ratio=max_interpolated_ratio,
+                max_preserved_invalid_windows=max_preserved_invalid_windows,
+                dbn_low_quality_policy='skip invalid emissions; preserve state for a bounded number of windows, then reset')
         return InferenceResult(source=source,frame_count=n,fps=fps,tcn=tcn,stds=stds,dbn=dbn,module_version=self.module_version,
                                device=self.device_name,environment=self.environment,detected_ratio=detected_ratio,status=top,model_status=model_status,
                                pose_quality=quality_all,diagnostics=list(diagnostics or []))
+
