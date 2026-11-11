@@ -52,7 +52,8 @@ class PosePredictor:
 
 
 class TrackingAdapter:
-    def __init__(self, legacy, model, encoder, calibration, fps, args, event_sink=None, cfg=None):
+    def __init__(self, legacy, model, encoder, calibration, fps, args, event_sink=None, cfg=None,
+                 initial_history=None):
         self.legacy, self.cfg = legacy, cfg or legacy.Config()
         self.predictor, self.encoder, self.calibration, self.args = PosePredictor(model), encoder, calibration, args
         self.trackers = {cam: legacy.make_local_tracker(fps, self.cfg) for cam in (1, 2)}
@@ -60,6 +61,7 @@ class TrackingAdapter:
         self.manager = legacy.GlobalTracker(self.cfg, event_sink)
         self.buffer, self.timings = legacy.FixedLagBuffer(self.cfg.delay_seconds, fps), legacy.Timings()
         self.pending = {}
+        self.initial_history = initial_history
 
     def push(self, packet):
         if not all(packet.fresh.values()):
@@ -95,4 +97,10 @@ class TrackingAdapter:
                 rows.append(TrackedPose(packet.sequence, packet.timestamp, cam, int(gid), int(obs.local_id),
                                         int(obs.epoch), i, obs.image_size, obs.bbox, obs.confidence,
                                         xy[i], conf[i], bool(obs.partial), bool(obs.occluded)))
+        # Snapshot pre-GID observations before the matching detector arrays expire.
+        # This observer never supplies evidence back to the global tracker.
+        history = getattr(self, 'initial_history', None)
+        if history is not None:
+            history.append_frame(packet, poses, rows)
         return packet, rows, lookahead, tail
+

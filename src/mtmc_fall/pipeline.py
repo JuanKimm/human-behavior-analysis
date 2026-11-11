@@ -9,6 +9,7 @@ import time
 from .contracts import SCHEMA_VERSION, SequenceCollector
 from .environment import verify_environment
 from .fall import OfflineFallAnalyzer, select_camera_results
+from .initial_history import InitialPoseHistory
 from .output import write_json, write_jsonl_row, save_sequence, render_video
 from .tracking import load_tracker, TrackingAdapter
 from .video import PairedVideoReader
@@ -20,6 +21,8 @@ MAX_GAP_SECONDS = 0.2
 RISK_HOLD_SECONDS = 0.2
 MAX_INTERPOLATED_RATIO = 0.10
 MAX_PRESERVED_INVALID_WINDOWS = 1
+# Maximum measured pre-GID prefix retained per continuous local track.
+INITIAL_HISTORY_SECONDS = 3.0
 
 
 @dataclass(frozen=True)
@@ -100,13 +103,15 @@ def run_offline(config: OfflineConfig):
         collector = SequenceCollector(reader.fps, max_gap_seconds=MAX_GAP_SECONDS,
             confidence_threshold=float(quality.get('confidence_threshold', .25)),
             min_endpoint_joint_ratio=float(quality.get('min_valid_joint_ratio', .5)))
+        initial_history = InitialPoseHistory(reader.fps, INITIAL_HISTORY_SECONDS)
         all_poses = []
         with (run_dir / 'events.jsonl').open('w', encoding='utf-8') as events, (run_dir / 'tracked_poses.jsonl').open('w', encoding='utf-8') as tracking:
             adapter = TrackingAdapter(legacy, model, encoder, calibration, reader.fps, args,
-                                      event_sink=lambda row: write_jsonl_row(events, row))
+                                      event_sink=lambda row: write_jsonl_row(events, row),
+                                      initial_history=initial_history)
             def emit(item):
                 packet, rows, lookahead, tail = item
-                collector.append_frame(packet.sequence, rows); all_poses.extend(rows)
+                all_poses.extend(rows)
                 write_jsonl_row(tracking, dict(schema_version=SCHEMA_VERSION, frame_index=packet.sequence,
                     timestamp=packet.timestamp, lookahead_seconds=lookahead, truncated_tail=tail,
                     poses=[p.to_dict() for p in rows], diagnostics=packet.diagnostics))
@@ -117,6 +122,16 @@ def run_offline(config: OfflineConfig):
             for item in adapter.flush():
                 emit(item)
         reader.close(); reader = None
+        # GID confirmation can now attach a measured prefix to an earlier frame.
+        # Replay only for fall analysis; tracking logs/overlays keep committed IDs.
+        initial_history.populate_collector(collector, all_poses, summary['frames'])
+        summary['initial_pose_history'] = initial_history.report()
+        with (run_dir / 'restored_initial_poses.jsonl').open('w', encoding='utf-8') as stream:
+            for p in sorted(initial_history.restored,
+                            key=lambda p: (p.frame_index, p.camera_id, p.global_id)):
+                write_jsonl_row(stream, dict(schema_version=SCHEMA_VERSION,
+                    purpose='offline_fall_history_only',
+                    confirmed_at_frame=initial_history.confirmed_at[p.slot], pose=p.to_dict()))
         sequences = collector.finish(); summary['sequences'] = len(sequences)
         camera_rows = []
         for i, sequence in enumerate(sequences, 1):
@@ -143,4 +158,5 @@ def run_offline(config: OfflineConfig):
             reader.close()
         summary['elapsed_seconds'] = time.perf_counter() - start
         write_json(run_dir / 'summary.json', summary)
+
 
