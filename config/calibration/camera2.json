@@ -1,0 +1,46 @@
+{
+  "schema_version": "mtmc-calibration/1",
+  "camera_id": 2,
+  "image_size": [
+    1280,
+    720
+  ],
+  "world_frame": "recorded_room_floor",
+  "unit": "m",
+  "image_points": [
+    [
+      15,
+      485
+    ],
+    [
+      332,
+      711
+    ],
+    [
+      1231,
+      593
+    ],
+    [
+      906,
+      422
+    ]
+  ],
+  "world_points": [
+    [
+      1.02,
+      0
+    ],
+    [
+      3.06,
+      3.06
+    ],
+    [
+      7.14,
+      3.06
+    ],
+    [
+      7.14,
+      0
+    ]
+  ]
+}

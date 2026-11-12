@@ -2,7 +2,7 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 import numpy as np
-from .video import PairedVideoReader
+from .video import MultiVideoReader
 
 
 # OpenCV uses BGR (blue, green, red), not RGB.
@@ -292,16 +292,16 @@ def render_video(paths, output_path, poses, risks, legacy, display_width=1280, *
     for p in poses:
         by_frame[p.frame_index].append(p)
     decisions = {(r['frame_index'], r['global_id']): r for r in risks}
-    reader = PairedVideoReader(paths, legacy.Packet)
+    reader = MultiVideoReader(paths, legacy.Packet)
     writer = None
     try:
         panels = _load_sequence_panels(output_path, reader.fps)
-        displayed = {1: None, 2: None}
+        displayed = {cam: None for cam in reader.camera_ids}
         last_poses, last_panels = {}, {}
         hold_frames = int(np.floor(reader.fps * hold_seconds + 1e-9))
         empty_panels = {cam: _VideoPanel(dict(frame_count=reader.frame_count, fps=reader.fps,
                                   tcn=[], stds=[], dbn=[]), cam, reader.frame_count, reader.fps)
-                        for cam in (1, 2)}
+                        for cam in reader.camera_ids}
         while (packet := reader.next()) is not None:
             measured = by_frame[packet.sequence]
             current_slots = {p.slot for p in measured}
@@ -356,7 +356,7 @@ def render_video(paths, output_path, poses, risks, legacy, display_width=1280, *
                 else:
                     panel.draw(frame, packet.sequence - panel.source_start, reader.frame_count,
                                held=missing or (camera_row is not None and not camera_row.get('observed', True)))
-            combined = legacy.combine_frames([packet.frames[1], packet.frames[2]], display_width)
+            combined = legacy.combine_frames([packet.frames[cam] for cam in reader.camera_ids], display_width)
             if writer is None:
                 writer = legacy.make_writer(output_path, reader.fps, (combined.shape[1], combined.shape[0]))
             writer.write(combined)

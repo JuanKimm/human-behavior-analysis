@@ -12,7 +12,9 @@ from .fall import OfflineFallAnalyzer, select_camera_results
 from .initial_history import InitialPoseHistory
 from .output import write_json, write_jsonl_row, save_sequence, render_video
 from .tracking import load_tracker, TrackingAdapter
-from .video import PairedVideoReader
+from .video import MultiVideoReader
+from .camera_config import CameraSpec, resolve_cameras
+from .calibration import CameraCalibration
 
 
 # Provisional continuity settings; tune using representative recorded videos.
@@ -28,7 +30,7 @@ INITIAL_HISTORY_SECONDS = 3.0
 @dataclass(frozen=True)
 class OfflineConfig:
     root: Path
-    videos: tuple[Path, Path]
+    videos: tuple[Path, ...]
     yolo_weights: Path
     reid_weights: Path
     output_root: Path
@@ -36,6 +38,8 @@ class OfflineConfig:
     imgsz: int = 640
     write_video: bool = True
     display_width: int = 1280
+    cameras: tuple[CameraSpec, ...] | None = None
+    config_file: Path | None = None
 
 
 def run_offline(config: OfflineConfig):
@@ -45,12 +49,16 @@ def run_offline(config: OfflineConfig):
     if not 256 <= config.imgsz <= 2048 or config.display_width < 64 or config.display_width % 2:
         raise ValueError('Invalid image/display size')
     root = Path(config.root).resolve()
+    cameras = resolve_cameras(config)
+    sources = {c.camera_id: c.source for c in cameras}
+    calibration = CameraCalibration(cameras)
     versions = verify_environment()
     from runtime.environment_contract import verify_preprocessing_environment
     preprocessing = verify_preprocessing_environment(root)
     cfg = json.loads((root / 'config/module_config.json').read_text(encoding='utf-8'))
-    paths = [Path(p) for p in config.videos] + [Path(config.yolo_weights), Path(config.reid_weights)]
-    paths += [root / cfg['paths'][k] for k in ('videopose3d_weights', 'tcn_checkpoint', 'stds_checkpoint', 'dbn_checkpoint')]
+    weights = [Path(config.yolo_weights), Path(config.reid_weights)]
+    weights += [root / cfg['paths'][k] for k in ('videopose3d_weights', 'tcn_checkpoint', 'stds_checkpoint', 'dbn_checkpoint')]
+    paths = list(sources.values()) + weights
     for path in paths:
         if not path.is_file():
             raise FileNotFoundError(path)
@@ -62,7 +70,17 @@ def run_offline(config: OfflineConfig):
     summary = {'schema_version': SCHEMA_VERSION, 'status': 'failed', 'settings': {k: str(v) for k, v in asdict(config).items()},
                'versions': versions, 'preprocessing': preprocessing, 'frames': 0, 'sequences': 0,
                'source_sha256': legacy.sha256_file(root / 'mtmct_delayed_realtime_v4-2-2.py'),
-               'weights_sha256': {str(p): legacy.sha256_file(p) for p in paths[2:]}}
+               'weights_sha256': {str(p): legacy.sha256_file(p) for p in weights}}
+    camera_settings = [dict(camera_id=c.camera_id, source=str(c.source),
+        calibration=None if c.calibration is None else str(c.calibration)) for c in cameras]
+    summary['camera_count'] = len(cameras)
+    summary['cameras'] = camera_settings
+    summary['tracking_mode'] = ('floor' if calibration.use_world else 'single_camera_local_continuity')
+    write_json(run_dir / 'camera_config.json', dict(schema_version='mtmc-camera-run/1',
+        camera_count=len(cameras), cameras=camera_settings,
+        source_config=None if config.config_file is None else str(config.config_file),
+        relative_paths='resolved_absolute', device=config.device, imgsz=config.imgsz,
+        display_width_per_camera=config.display_width, write_video=config.write_video))
     summary['fall_continuity'] = dict(max_gap_seconds=MAX_GAP_SECONDS,
         risk_hold_seconds=RISK_HOLD_SECONDS, max_interpolated_ratio=MAX_INTERPOLATED_RATIO,
         max_preserved_invalid_windows=MAX_PRESERVED_INVALID_WINDOWS,
@@ -79,8 +97,7 @@ def run_offline(config: OfflineConfig):
             raise RuntimeError('CUDA is not available')
         if config.device == 'cpu':
             torch.set_num_threads(min(4, os.cpu_count() or 1))
-        reader = PairedVideoReader(config.videos, legacy.Packet)
-        calibration = legacy.Calibration()
+        reader = MultiVideoReader(sources, legacy.Packet)
         for cam, info in reader.info.items():
             calibration.check_size(cam, (info['width'], info['height']), False)
         summary['videos'] = reader.info
@@ -108,7 +125,8 @@ def run_offline(config: OfflineConfig):
         with (run_dir / 'events.jsonl').open('w', encoding='utf-8') as events, (run_dir / 'tracked_poses.jsonl').open('w', encoding='utf-8') as tracking:
             adapter = TrackingAdapter(legacy, model, encoder, calibration, reader.fps, args,
                                       event_sink=lambda row: write_jsonl_row(events, row),
-                                      initial_history=initial_history)
+                                      initial_history=initial_history, camera_ids=tuple(sources),
+                                      use_world=calibration.use_world)
             def emit(item):
                 packet, rows, lookahead, tail = item
                 all_poses.extend(rows)
@@ -145,7 +163,7 @@ def run_offline(config: OfflineConfig):
             for row in risks:
                 write_jsonl_row(stream, dict(schema_version=SCHEMA_VERSION, **row))
         if config.write_video:
-            render_video(config.videos, run_dir / 'combined_fall.mp4', all_poses, risks, legacy, config.display_width, hold_seconds=RISK_HOLD_SECONDS)
+            render_video(sources, run_dir / 'combined_fall.mp4', all_poses, risks, legacy, config.display_width, hold_seconds=RISK_HOLD_SECONDS)
         summary.update(status='ok', global_ids=sorted({p.global_id for p in all_poses}),
                        valid_risk_rows=sum(r['status'] == 'ok' for r in risks),
                        held_risk_rows=sum(r['status'] == 'held' for r in risks), tracking_timings=adapter.timings.report())

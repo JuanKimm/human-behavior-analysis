@@ -53,23 +53,28 @@ class PosePredictor:
 
 class TrackingAdapter:
     def __init__(self, legacy, model, encoder, calibration, fps, args, event_sink=None, cfg=None,
-                 initial_history=None):
+                 initial_history=None, camera_ids=(1, 2), use_world=True):
         self.legacy, self.cfg = legacy, cfg or legacy.Config()
         self.predictor, self.encoder, self.calibration, self.args = PosePredictor(model), encoder, calibration, args
-        self.trackers = {cam: legacy.make_local_tracker(fps, self.cfg) for cam in (1, 2)}
+        self.manager = legacy.GlobalTracker(self.cfg, event_sink, camera_ids=camera_ids,
+                                            use_world=use_world)
+        self.camera_ids = self.manager.camera_ids
+        self.trackers = {cam: legacy.make_local_tracker(fps, self.cfg) for cam in self.camera_ids}
         self.guard, self.ticks = legacy.SegmentGuard(self.cfg), Counter()
-        self.manager = legacy.GlobalTracker(self.cfg, event_sink)
         self.buffer, self.timings = legacy.FixedLagBuffer(self.cfg.delay_seconds, fps), legacy.Timings()
         self.pending = {}
         self.initial_history = initial_history
 
     def push(self, packet):
+        if (set(packet.frames) != set(self.camera_ids)
+                or set(packet.fresh) != set(self.camera_ids)):
+            raise ValueError('Packet cameras do not match configured active cameras')
         if not all(packet.fresh.values()):
             raise ValueError('Integration accepts only fresh sequential source frames')
         detections, _ = self.legacy.detect_batch(self.predictor, self.encoder, packet, self.calibration,
                                                 self.trackers, self.ticks, self.args, self.cfg, self.timings)
-        self.pending[packet.sequence] = dict(zip((1, 2), self.predictor.last_poses))
-        for cam in (1, 2):
+        self.pending[packet.sequence] = dict(zip(self.camera_ids, self.predictor.last_poses))
+        for cam in self.camera_ids:
             rows = self.legacy.local_update(self.trackers[cam], detections[cam], packet.frames[cam])
             self.guard.update(rows, packet.timestamp)
             packet.observations[cam] = rows
