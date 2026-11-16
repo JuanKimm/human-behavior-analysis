@@ -1,27 +1,3 @@
-"""v4-2-2: v4-2 기반, 카메라 간 기존 ID 보호와 위치 기준 복구.
-
-실행: python mtmc_delayed_realtime_v4-2-2.py --show-preview --pace-input
-검사: python mtmc_delayed_realtime_v4-2-2.py --self-test
-기본 입력: videos/color6-415.mp4, videos/color6-435.mp4
-기본 출력: MTMCT_delayed_results_v4-2-2/run_.../
-
-변경 사항:
-- 양 카메라 관측으로 배정 전 기존 소유자를 확인해 처리 순서에 따른 ID 탈취 방지.
-- 모호하지 않은 카메라 쌍 + 안정적인 기존 소유자 + 여러 관측의 위치/이동 일치가
-  있을 때만 해당 카메라의 잘못된 위치 기준 복구. 미래 관측은 증거로만 사용하며
-  위치 갱신에는 현재 source frame만 사용. 외형만으로 복구하지 않음.
-- 위치 기준 갱신(.45)과 충돌 검사(.20 이상)를 분리. bbox 크기 변화/가림이면
-  연결된 최근 정상 위치를 짧게 사용하고 시간 경과만큼 충돌 허용 오차를 늘림.
-- 기존 YOLO/OSNet/BoT-SORT/캘리브레이션, 매칭 비용, 0.3초 지연, 신규 확인,
-  로컬 궤적 복구, 마지막 확정 매칭 후 최소 300초 보관 정책 유지.
-
-추가 Config: cross_owner_seconds(.3), cross_owner_similarity(.75),
-conflict_history_seconds(.3). 값들은 실제 영상 재검증이 필요한 초기값.
-추가 진단: current_owner_position_conflict, cross_view_recovery_supported,
-cross_view_anchor_reset. 이전 출력/ID 소급 변경 없음. 인원수 고정/정답 주입 없음.
-패키지/가중치: 기존 v4-2 가상환경 그대로 사용.
-합성 회귀 검사는 실제 영상 정확도 개선을 보장하지 않음.
-"""
 from __future__ import annotations
 
 import argparse
@@ -866,7 +842,7 @@ def deduplicate_detections(boxes, scores, tracker, timestamp, cfg):
 
 
 def detect_batch(model, encoder, packet, calibration, trackers, ticks, args, cfg, timings):
-    cams = [cam for cam in (1, 2) if packet.fresh[cam]]
+    cams = [cam for cam in sorted(packet.fresh) if packet.fresh[cam]]
     with timings.measure("yolo_batch"):
         results = model.predict(source=[packet.frames[cam] for cam in cams], classes=[0], conf=.10,
                                 iou=.7, imgsz=args.imgsz, device=args.device,
@@ -1020,7 +996,15 @@ class Identity:
 
 class GlobalTracker:
     """Fixed-lag evidence + reversible current assignment, no historical group merge."""
-    def __init__(self, cfg, event_sink=None):
+    def __init__(self, cfg, event_sink=None, camera_ids=(1, 2), use_world=True):
+        ids = tuple(camera_ids)
+        if (len(ids) not in (1, 2) or len(set(ids)) != len(ids)
+                or any(type(cam) is not int or cam < 1 for cam in ids)):
+            raise ValueError('Phase 1 supports one or two unique positive camera IDs')
+        if not use_world and len(ids) != 1:
+            raise ValueError('Two-camera tracking requires common-floor calibration')
+        self.camera_ids = tuple(sorted(ids))
+        self.use_world = bool(use_world)
         self.cfg, self.event_sink = cfg, event_sink
         self.identities, self.bindings, self.last_emitted = {}, {}, {}
         self.birth_evidence, self.deferred_reasons = {}, {}
@@ -1036,6 +1020,12 @@ class GlobalTracker:
         self.frame_bindings = {}
         self.frame_owners = {}
         self.cross_recoveries = {}
+
+    def other_camera(self, cam):
+        """Phase-1 counterpart; a single camera has no counterpart."""
+        if cam not in self.camera_ids:
+            raise ValueError(f'Unknown camera ID: {cam}')
+        return next((other for other in self.camera_ids if other != cam), None)
 
     def conflict_point(self, obs):
         """Comparison evidence is weaker than permission to update an anchor.
@@ -1105,15 +1095,18 @@ class GlobalTracker:
         # When an earlier wrong link already exists, protect the longer established
         # owner, not whichever camera happens to execute first. Equal-age conflicts
         # remain subject to the existing pair/ambiguity checks, without a forced winner.
+        if len(self.camera_ids) == 1:
+            return
+        cam_a, cam_b = self.camera_ids
         for gid in self.identities:
-            a, b = self.frame_owners.get((1, gid)), self.frame_owners.get((2, gid))
+            a, b = self.frame_owners.get((cam_a, gid)), self.frame_owners.get((cam_b, gid))
             if a and b and self.position_conflict(a['descriptor'].first, b['descriptor'].first):
                 if abs(a['since'] - b['since']) >= self.cfg.min_evidence_seconds:
                     loser = a if a['since'] > b['since'] else b
                     del self.frame_owners[loser['descriptor'].cam, gid]
 
     def owner_conflict(self, d, gid):
-        owner = self.frame_owners.get((3 - d.cam, gid))
+        owner = self.frame_owners.get((self.other_camera(d.cam), gid))
         if owner is None:
             return None
         own = self.frame_owners.get((d.cam, gid))
@@ -1121,7 +1114,7 @@ class GlobalTracker:
             return None
         conflict = self.position_conflict(d.first, owner['descriptor'].first)
         if conflict is not None:
-            return dict(conflict, owner_camera=3-d.cam,
+            return dict(conflict, owner_camera=self.other_camera(d.cam),
                         owner_local_id=owner['descriptor'].first.local_id)
         return None
 
@@ -1413,6 +1406,26 @@ class GlobalTracker:
         if now - identity.last > cfg.identity_memory_seconds:
             return reject('identity_expired')
         dormant = now - identity.last > cfg.max_gap
+        if not self.use_world:
+            # Conservative single-camera mode: no cross-local-ID re-identification.
+            # BoT-SORT may reactivate its own lost local track within its buffer.
+            if len(descriptors) != 1:
+                return reject('single_camera_required')
+            d = descriptors[0]
+            if self.bindings.get(d.key) != identity.gid:
+                return reject('uncalibrated_different_local_identity')
+            if dormant or not d.first.local_confirmed:
+                return reject('uncalibrated_continuity_expired')
+            if d.first.partial and not self.protected(d, identity):
+                return reject('partial_without_continuity')
+            sim = cosine(d.feature, identity.profiles.get(d.cam))
+            if sim is not None and sim < .35:
+                return reject('appearance_below_threshold')
+            if audit is not None:
+                audit['reason'] = 'uncalibrated_local_continuity'
+                audit['evidence'] = [dict(camera=d.cam, local_id=d.first.local_id,
+                                          similarity=sim, bound=True)]
+            return .65 * (1 - (sim if sim is not None else .55)) - .12
         values = []
         for d in descriptors:
             conflict = self.owner_conflict(d, identity.gid)
@@ -1603,9 +1616,13 @@ class GlobalTracker:
                                if history and now - history[-1][1] <= cfg.max_gap}
         self.deferred_reasons = {key: reason for key, reason in self.deferred_reasons.items()
                                  if key in self.birth_evidence or key in self.bindings}
-        output, occupied, current = {1: [], 2: []}, {1: set(), 2: set()}, {}
-        desc = {1: [], 2: []}
-        for cam in (1, 2):
+        if set(packet.fresh) != set(self.camera_ids):
+            raise ValueError('Packet cameras do not match tracker configuration')
+        output = {cam: [] for cam in self.camera_ids}
+        occupied = {cam: set() for cam in self.camera_ids}
+        current = {}
+        desc = {cam: [] for cam in self.camera_ids}
+        for cam in self.camera_ids:
             previous = self.last_emitted.get(cam)
             if not packet.fresh[cam] and previous is not None and previous[0] == packet.indices[cam]:
                 output[cam] = previous[1]
@@ -1631,27 +1648,33 @@ class GlobalTracker:
                 desc[cam].append(d)
 
         self.prepare_owners(desc, now)
-        costs = np.full((len(desc[1]), len(desc[2])), np.inf)
-        for i, a in enumerate(desc[1]):
-            for j, b in enumerate(desc[2]):
-                costs[i, j] = self.pair_cost(a, b)
-        # Ambiguous new pairs are held apart, rather than choosing an arbitrary tie.
-        filtered = costs.copy()
-        for i in range(len(desc[1])):
-            for j in range(len(desc[2])):
-                if not np.isfinite(costs[i, j]):
-                    continue
-                a, b = desc[1][i], desc[2][j]
-                established = self.bindings.get(a.key) is not None and self.bindings.get(a.key) == self.bindings.get(b.key)
-                alternatives = np.r_[np.delete(costs[i], j), np.delete(costs[:, j], i)]
-                if not established and alternatives.size and costs[i, j] + cfg.ambiguity_margin > alternatives.min():
-                    filtered[i, j] = math.inf
-        pairs = assign(filtered, cfg.pair_cost_limit)
-        paired1, paired2 = {i for i, _ in pairs}, {j for _, j in pairs}
-        groups = [[desc[1][i], desc[2][j]] for i, j in pairs]
-        singles = {1: [[d] for i, d in enumerate(desc[1]) if i not in paired1],
-                   2: [[d] for j, d in enumerate(desc[2]) if j not in paired2]}
-        fallback = {1: [], 2: []}
+        if len(self.camera_ids) == 2:
+            cam_a, cam_b = self.camera_ids
+            costs = np.full((len(desc[cam_a]), len(desc[cam_b])), np.inf)
+            for i, a in enumerate(desc[cam_a]):
+                for j, b in enumerate(desc[cam_b]):
+                    costs[i, j] = self.pair_cost(a, b)
+            # Ambiguous new pairs are held apart, rather than choosing an arbitrary tie.
+            filtered = costs.copy()
+            for i in range(len(desc[cam_a])):
+                for j in range(len(desc[cam_b])):
+                    if not np.isfinite(costs[i, j]):
+                        continue
+                    a, b = desc[cam_a][i], desc[cam_b][j]
+                    established = self.bindings.get(a.key) is not None and self.bindings.get(a.key) == self.bindings.get(b.key)
+                    alternatives = np.r_[np.delete(costs[i], j), np.delete(costs[:, j], i)]
+                    if not established and alternatives.size and costs[i, j] + cfg.ambiguity_margin > alternatives.min():
+                        filtered[i, j] = math.inf
+            pairs = assign(filtered, cfg.pair_cost_limit)
+            paired1, paired2 = {i for i, _ in pairs}, {j for _, j in pairs}
+            groups = [[desc[cam_a][i], desc[cam_b][j]] for i, j in pairs]
+            singles = {cam_a: [[d] for i, d in enumerate(desc[cam_a]) if i not in paired1],
+                       cam_b: [[d] for j, d in enumerate(desc[cam_b]) if j not in paired2]}
+        else:
+            # No dummy source or cross-camera comparison in single-camera mode.
+            groups = []
+            singles = {cam: [[d] for d in desc[cam]] for cam in self.camera_ids}
+        fallback = {cam: [] for cam in self.camera_ids}
         self.prepare_cross_recoveries(groups)
 
         def allowed(group, identity):
@@ -1663,7 +1686,7 @@ class GlobalTracker:
                     return False
                 if identity.gid in occupied[d.cam]:
                     return False
-                other = current.get((3 - d.cam, identity.gid))
+                other = current.get((self.other_camera(d.cam), identity.gid))
                 if other is not None:
                     # Do not bypass the ambiguity gate through sequential single-view assignment.
                     established = (self.bindings.get(d.key) == identity.gid and
@@ -1674,7 +1697,7 @@ class GlobalTracker:
 
         reservations = {}
         reservation_costs = {}
-        for cam in (1, 2):
+        for cam in self.camera_ids:
             for d in desc[cam]:
                 identity = self.identities.get(self.bindings.get(d.key))
                 if identity is not None and now - identity.last <= cfg.max_gap:
@@ -1685,7 +1708,7 @@ class GlobalTracker:
                         reservation_costs[slot] = value
 
         def bind_group(group, identity, new=False):
-            linked = len(group) == 2 or any((3 - d.cam, identity.gid) in current for d in group)
+            linked = len(group) == 2 or any((self.other_camera(d.cam), identity.gid) in current for d in group)
             for d in group:
                 if not new and d.key not in self.bindings:
                     self.event("identity_recovered", now, camera=d.cam, local_id=d.first.local_id,
@@ -1811,7 +1834,7 @@ class GlobalTracker:
                 bind_group(group, identity, new=True)
 
         match_groups(groups)
-        for cam in (1, 2):
+        for cam in self.camera_ids:
             units = singles[cam] + fallback[cam]
             if cfg.batch_pair_fallback:
                 units.sort(key=lambda group: group[0].key)

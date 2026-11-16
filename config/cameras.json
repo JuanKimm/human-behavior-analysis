@@ -1,0 +1,22 @@
+{
+  "schema_version": "mtmc-cameras/1",
+  "cameras": [
+    {
+      "camera_id": 1,
+      "enabled": true,
+      "source": "videos/test2.mp4",
+      "calibration": null
+    }
+  ],
+  "runtime": {
+    "device": "cpu",
+    "imgsz": 640,
+    "write_video": true,
+    "display_width": 1280,
+    "output_root": "outputs/mtmc_fall_camera_options"
+  },
+  "weights": {
+    "yolo": "assets/yolo/yolo26x-pose.pt",
+    "reid": "weights/osnet_x1_0_msmt17.pth"
+  }
+}

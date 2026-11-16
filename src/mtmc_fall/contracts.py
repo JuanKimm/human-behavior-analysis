@@ -35,7 +35,7 @@ class TrackedPose:
     interpolated: bool = False
 
     def __post_init__(self):
-        if self.frame_index < 0 or self.camera_id not in (1, 2) or self.global_id < 1:
+        if self.frame_index < 0 or (type(self.camera_id) is not int or self.camera_id < 1) or self.global_id < 1:
             raise ValueError('Invalid frame/camera/global ID')
         if self.local_id < 0 or self.epoch < 0 or self.detector_index < 0:
             raise ValueError('Invalid local identity/detector index')

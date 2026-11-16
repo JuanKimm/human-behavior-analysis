@@ -1,0 +1,54 @@
+{
+  "base_repository": "JuanKimm/human-behavior-analysis",
+  "base_branch": "merge",
+  "base_commit": "64a2e6126ace4b3ab27a09032fea82472ff2d7e3",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "opencv-python-headless": "5.0.0.93",
+    "lap": "0.5.14",
+    "pytest": "9.2.0"
+  },
+  "new_camera_tests": {
+    "passed": 20
+  },
+  "existing_initial_history_and_integration": {
+    "passed": 23,
+    "deselected": 1,
+    "deselected_test": "shared_models_reset"
+  },
+  "legacy_self_test": {
+    "total": 77,
+    "passed": 69,
+    "skipped": 8
+  },
+  "baseline_synthetic_two_camera_parity": {
+    "scenarios": 5,
+    "frames_each": 180,
+    "total_frames": 900,
+    "exactly_equal": true,
+    "compared": [
+      "labels",
+      "global_ids",
+      "local_ids",
+      "match_details",
+      "events",
+      "lookahead",
+      "tail"
+    ]
+  },
+  "full_wiring_cases": [
+    "single_without_calibration",
+    "single_with_calibration",
+    "two_cameras",
+    "single_no_detections"
+  ],
+  "actual_model_inference_tested": false,
+  "actual_user_videos_tested": false,
+  "jetson_tested": false,
+  "limitations": [
+    "AI inference and local tracker models replaced in full wiring tests; video IO and shared global tracking are real.",
+    "Existing strict dependency requirements unchanged.",
+    "Single input without floor calibration cannot reconnect a different local identity to an old GID."
+  ]
+}
