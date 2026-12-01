@@ -1,0 +1,30 @@
+{
+  "schema_version": "jetson-environment-reference/1",
+  "source_repository": "JuanKimm/human-behavior-analysis",
+  "source_branch": "jetson-orin-nano",
+  "source_commit": "2e9043ece9509a9729c4ed753cd62f13a013c654",
+  "validation_scope": "recorded_environment_only_not_integrated_e2e_validation",
+  "profiles": {
+    "orin-nano": {
+      "requirements_file": "requirements-jetson-nano.txt",
+      "source_blob": "9a355c08079469438ae3fa7ce1da29b789a687a8",
+      "environment_file": null,
+      "system_reference": {},
+      "note": "Package snapshot labelled Nano in the jetson-orin-nano branch. No Nano system snapshot was supplied; NX system versions are not assumed."
+    },
+    "orin-nx": {
+      "requirements_file": "requirements-jetson-nx.txt",
+      "source_blob": "765dc943c6263f879c76f3c6b3f5d524ddaed0a2",
+      "environment_file": "environment-jetson-nx.txt",
+      "environment_source_blob": "f423c1772af0aa88c5e5dbb6f30d354d20f0a3ae",
+      "system_reference": {
+        "python": "3.10.12",
+        "nvidia-jetpack": "6.2.1+b38",
+        "nvidia-l4t-core": "36.4.4-20250616085344",
+        "torch_cuda": "12.6"
+      },
+      "known_recorded_warning": "torchreid 1.4.0 requires tb-nightly, which is not installed.",
+      "note": "Filename identifies NX; the original GPU name 'Orin' does not prove the exact module. Read the live device-tree model separately."
+    }
+  }
+}

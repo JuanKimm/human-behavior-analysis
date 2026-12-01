@@ -1,0 +1,18 @@
+date: 2026-11-18T13:08:14+00:00
+cat: /etc/os-release
+Linux tegra-ubuntu 5.15.148-tegra #1 SMP PREEMPT Mon Jun 16 08:24:48 PDT 2025 aarch64 aarch64 aarch64 GNU/Linux
+Python 3.10.12
+nvidia-jetpack	6.2.1+b38
+nvidia-l4t-core	36.4.4-20250616085344
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2024 NVIDIA Corporation
+Built on Wed_Aug_14_10:14:07_PDT_2024
+Cuda compilation tools, release 12.6, V12.6.68
+Build cuda_12.6.r12.6/compiler.34714021_0
+PyTorch: 2.8.0
+PyTorch CUDA: 12.6
+GPU available: True
+GPU: Orin
+jetson-orin-nano
+0e84251715074747e1aafa685cfe49ae330c8f11
+torchreid 1.4.0 requires tb-nightly, which is not installed.

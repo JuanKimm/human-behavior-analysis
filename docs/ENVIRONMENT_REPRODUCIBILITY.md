@@ -15,5 +15,7 @@ For the same Validation video `3AI_Office_01::Video (2)`, the unaligned Colab en
 ## Scope
 This profile is the current **PC/Colab raw-video** contract. It is not a Jetson/JetPack lock. Jetson Orin must receive its own validated environment profile during the later edge-integration stage.
 
+Recorded Orin Nano/NX package snapshots and a separate environment checker are documented in [JETSON_ENVIRONMENT_KR.md](JETSON_ENVIRONMENT_KR.md). The checker reports Jetson package/GPU status and existing PC-contract conflicts separately; it does not approve a Jetson integration profile.
+
 ## Rule
 Official raw-video runs must pass the preprocessing environment contract. Engineering diagnostics may use the explicit override only when the deviation is documented and the resulting outputs are not treated as release evidence.

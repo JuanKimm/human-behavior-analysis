@@ -66,3 +66,5 @@ from dd_r01 import infer_video, infer_skeleton3d
 
 ## 환경 재현성
 Raw-video 공식 실행은 `numpy==2.2.6`, `opencv-python==4.11.0.86`, `ultralytics==8.4.70`의 검증 프로필을 사용합니다. 근거와 Jetson 예외 범위는 `docs/ENVIRONMENT_REPRODUCIBILITY.md`를 참고하십시오.
+
+Jetson Orin Nano/NX에서는 기존 가상환경을 활성화한 뒤 `python3 tools/check_jetson_environment.py --profile orin-nano` 또는 `--profile orin-nx`로 기록 환경과 현재 환경을 비교할 수 있습니다. 패키지·GPU 연산 확인과 통합 실행의 검증 여부는 구분합니다. 자세한 절차는 [Jetson 환경 확인](docs/JETSON_ENVIRONMENT_KR.md)을 참고하십시오.
